@@ -1,0 +1,1 @@
+grep -rh "^## " src/content/posts/obsidian-properties-guide.md | head -5

@@ -1,0 +1,5 @@
+## The four types Obsidian infers
+## Decide the type for each property and keep it
+## Diagnose the query that returns nothing
+## Handle the property that exists on some notes only
+## Use the panel for editing and the file for reading

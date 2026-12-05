@@ -1,0 +1,1 @@
+grep -rho "](/blog/[^)]*)" src/content/posts/*.md | wc -l
