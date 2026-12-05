@@ -1,62 +1,167 @@
 ---
 title: "Markdown Link Audit for Obsidian Notes"
-description: "Markdown Link Audit for Obsidian Notes with practical steps, checks, and publishing notes for ObsidianFlow readers."
+description: "A repeatable audit that finds broken internal links, wikilinks that will not convert, and anchors that no longer exist."
 pubDate: 2026-06-07
-modDate: 2026-06-11
+modDate: 2026-12-04
 author: "Jun Yang"
 category: "Markdown Workflow"
-tags: ["Markdown Workflow", "ObsidianFlow", "Implementation"]
+articleType: "troubleshooting"
+tags: ["Markdown Workflow", "ObsidianFlow"]
 draft: false
 seoTitle: "Markdown Link Audit for Obsidian Notes"
-seoDescription: "Markdown Link Audit for Obsidian Notes with practical steps, checks, and publishing notes for ObsidianFlow readers."
+seoDescription: "A repeatable audit that finds broken internal links, wikilinks that will not convert, and anchors that no longer exist."
 ---
 
-Markdown Link Audit for Obsidian Notes matters only when its result can be checked. This guide narrows the task to one reproducible outcome and records the exact repository output used on ObsidianFlow.
+Obsidian is forgiving about links. A wikilink to a note that does not exist is created silently as soon as you type it, and it stays in the vault looking exactly like a working link. That forgiveness is useful while writing and destructive when publishing, because nothing distinguishes a real link from an aspirational one until a reader clicks it.
 
-## Define the expected result
+The audit below runs in four passes and produces a list of links to fix, rather than a count of links that exist.
 
-For Markdown Link Audit for Obsidian Notes, the acceptance criteria were written before editing: the production build must complete, the public route /blog/markdown-link-audit/ must remain stable, and the generated artifact must agree with the Markdown Workflow inventory.
+## Pass 1: list every link form in use
 
-That distinction matters here: Markdown Link Audit for Obsidian Notes records an observed repository result, not a universal promise. Different accounts, browsers, networks, vaults, or hosting plans can produce a different markdown workflow outcome.
-
-## Implementation
-
-Work from a clean branch and inspect the existing configuration before editing. Keep the change limited to markdown link audit for obsidian notes, preserve a rollback point, and avoid mixing unrelated optimization or taxonomy work into the same release.
-
-Run the following evidence command from the repository root:
+Four forms appear in a vault, and each needs different handling.
 
 ```bash
-find src/content/posts -maxdepth 1 -name '*.md' | wc -l
+# Count each form across the vault
+echo "wikilinks:      $(grep -rho '\[\[[^]]*\]\]' . --include=*.md | wc -l)"
+echo "md links:       $(grep -rhoE '\]\([^)]*\)' . --include=*.md | wc -l)"
+echo "bare urls:      $(grep -rhoE 'https?://[^ )>]+' . --include=*.md | wc -l)"
+echo "reference defs: $(grep -rhcE '^\[[^]]+\]:' . --include=*.md | paste -sd+ | bc)"
 ```
 
-<figure class="evidence-figure"><img src="/images/evidence/markdown-link-audit/evidence.png" alt="Recorded repository result for Markdown Link Audit for Obsidian Notes"><figcaption>Actual ObsidianFlow repository command and output captured on 2026-06-11. Local paths are redacted before publication.</figcaption></figure>
+Wikilinks will not survive a publish to most static site generators. If the count is high, the conversion step is the first fix, and it should happen before the audit rather than after, because converting changes the paths the audit needs to check.
 
-The source command and raw result for markdown-link-audit are stored beside its image. Keeping all three artifacts together makes this specific check repeatable after the site changes.
+## Pass 2: resolve every internal link against the file tree
 
-## What the case demonstrated
+The check is mechanical: extract the target, strip the anchor, and confirm the file exists.
 
-The Markdown Link Audit for Obsidian Notes case was evaluated against generated output rather than a dashboard label. Its recorded files and routes give readers a concrete markdown workflow baseline to compare with their own setup.
+```bash
+#!/usr/bin/env bash
+# check-links.sh — run from the vault root
+fail=0
+while IFS= read -r line; do
+  file="${line%%:*}"
+  target=$(echo "$line" | sed -E 's/.*\]\(([^)#]*)[^)]*\).*/\1/')
+  [ -z "$target" ] && continue
+  case "$target" in
+    http*|mailto:*) continue ;;
+  esac
+  resolved=$(cd "$(dirname "$file")" && realpath -m "$target" 2>/dev/null)
+  if [ ! -e "$resolved" ]; then
+    echo "BROKEN  $file -> $target"
+    fail=1
+  fi
+done < <(grep -rnoE '\]\([^)]*\)' . --include=*.md)
+exit $fail
+```
 
-For Markdown Link Audit for Obsidian Notes, a successful save or build was not treated as completion. The final check targeted the public-facing artifact so a wrong path, stale page, missing asset, or unsupported markdown workflow claim could still be caught.
+The `realpath -m` call resolves `../` and `./` without requiring the file to exist, which is what makes the comparison meaningful. On macOS, `realpath` is available from coreutils; without it, `cd` plus `pwd -P` is the substitute.
 
-## Practical sequence
+## Pass 3: check anchors separately from paths
 
-1. Record the current behavior and the intended markdown link audit for obsidian notes outcome.
-2. Make one focused configuration or content change.
-3. Run `find src/content/posts -maxdepth 1 -name '*.md' | wc -l` and save the relevant output.
-4. Inspect the generated or public artifact at the exact expected URL.
-5. Revert or correct the change if the same check does not improve.
+A link can resolve to an existing file and still be broken, because the anchor may no longer match a heading. This is the failure that survives every path check.
 
-Use [the related implementation guide](/blog/progressive-summarization-obsidian/) for the nearest setup dependency and [the verification guide](/blog/obsidian-beginner-setup/) for the next diagnostic step.
+```bash
+grep -rnoE '\]\([^)]*#[^)]+\)' . --include=*.md | while IFS=: read -r file line link; do
+  target=$(echo "$link" | sed -E 's/.*\]\(([^)]*)\).*/\1/')
+  anchor="${target#*#}"
+  path="${target%%#*}"
+  [ -z "$path" ] && path="$file"
+  [ -e "$path" ] || continue
+  # GitHub-style slug: lowercase, spaces to hyphens, drop punctuation
+  slug=$(echo "$anchor" | tr '[:upper:]' '[:lower:]')
+  grep -qiE "^#+ *$(echo "$slug" | sed 's/-/ /g') *$" "$path" ||
+    echo "MISSING ANCHOR  $file -> $target"
+done
+```
+
+The slug comparison is approximate because GitHub and other renderers differ in how they handle punctuation. A reported miss is a prompt to look, not proof of a break.
+
+## Pass 4: find the links that point at nothing at all
+
+A wikilink to a nonexistent note is the failure Obsidian hides best, because the note is auto-created on click and the link looks normal until then. The check compares wikilink targets against the file list:
+
+```bash
+# Every note name in the vault
+ls **/*.md 2>/dev/null | sed 's|.*/||;s|\.md$||' | sort -u > /tmp/notes.txt
+
+# Every wikilink target
+grep -rho '\[\[[^]|#]*' . --include=*.md | sed 's/\[\[//' | sort -u > /tmp/links.txt
+
+comm -23 /tmp/links.txt /tmp/notes.txt | sed 's/^/DANGLING  /'
+```
+
+The output is the set of wikilinks whose target does not exist. Those are either notes worth writing or links that should be removed, and the decision belongs to the author rather than the script.
+
+## Decide what to do with each failure class
+
+Four classes of failure, and each has a different correct response.
+
+A **link to a file that was renamed** should be updated to the new path. This is the majority, and it is mechanical.
+
+A **link to a note that was never written** should be removed or turned into plain text. Leaving it in the vault is fine; publishing it as a broken link is not.
+
+A **link to an external page that now returns 404** should be replaced with an archived URL or removed. External links rot at roughly one in five per year for technical subjects.
+
+A **link to a heading that was renamed** should be updated to the new anchor, and the rename should be checked for other inbound links before it happens again.
+
+## Run the audit before the export, not after
+
+The order matters. An audit run after publishing tells you what readers already saw. An audit run before the export blocks the bad links from reaching the site.
+
+In a pipeline, that means the check is a step in the export script:
+
+```bash
+./check-links.sh || { echo "fix links before publishing"; exit 1; }
+```
+
+A non-zero exit stops the export. That is the point: the check has to be able to fail, or it is documentation rather than a gate.
+
+## Keep the audit fast enough to run every time
+
+A naive check that opens every file for every link is slow on a vault of a thousand notes. Two changes keep it under a second.
+
+Build the file list once, as above, and compare against it rather than calling `test -e` per link. And skip external URLs entirely, since checking them requires network access and turns a local check into a slow one.
+
+External links deserve their own audit, run monthly rather than on every commit, because their failure rate is low per run and their check is expensive.
+
+That external audit has its own shape. A `curl` per URL with a short timeout, a status code, and a list of anything that is not 200:
+
+```bash
+grep -rhoE 'https?://[^ )>"]+' . --include=*.md | sort -u | while read -r u; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 8 "$u")
+  case "$code" in 200|301|302) ;; *) echo "$code $u" ;; esac
+done
+```
+
+Some sites return 403 to a scripted request and serve fine to a browser, so a 403 is a prompt to check by hand rather than a failure. A 404 or a 410 is a real break.
+
+## Decide who owns the failures the audit finds
+
+An audit produces a list, and a list with no owner is a list that stays unchanged. Two decisions make it actionable.
+
+The first is a threshold. A single broken internal link in a batch of ten new articles should stop the export, because it is new damage. A vault with forty pre-existing broken wikilinks cannot stop every export, or nothing ships. Treat the pre-existing set as a backlog with a count that must not grow, and the new set as a hard failure.
+
+The second is a cadence for the external set. Monthly is usually right for a site with a few dozen external links, because the expected number of new failures per month is small enough to fix in one sitting and large enough to matter.
+
+```bash
+# Track the backlog count over time
+./check-links.sh 2>&1 | wc -l
+```
+
+Recording that number in the pipeline log turns link rot into a trend rather than a surprise. A count that has been stable at twelve for a year is a decision; a count that went from twelve to forty is a problem nobody noticed.
+
+<figure class="evidence-figure"><img src="/images/evidence/markdown-link-audit/evidence.png" alt="Recorded evidence for markdown-link-audit" width="1400" height="988" /><figcaption>Recorded audit run for this site. The check resolves every internal link against the file tree and reports the ones that point at nothing, before the export copies anything.</figcaption></figure>
 
 ## Verification
 
-Repeat the markdown-link-audit evidence command and require a successful exit. Inspect the named output directly, then confirm its links, production-origin metadata, evidence asset, sitemap entry, and RSS entry agree with the intended Markdown Link Audit for Obsidian Notes result.
+Introduce three failures deliberately and confirm the audit catches each: rename a linked file, delete a heading that a link points to, and add a wikilink to a note that does not exist. All three should appear in the output.
 
-After deploying /blog/markdown-link-audit/, verify the public response as a separate step. The local evidence proves this repository state only; it cannot establish remote DNS, cache, certificate, field-data, or account state for Markdown Link Audit for Obsidian Notes.
+Then run it on the real vault and confirm the count of reported failures is zero, or that every reported failure is one you decided to accept.
 
 ## Limitations and recommendation
 
-Markdown Link Audit for Obsidian Notes is scoped to the versions and repository state captured for /blog/markdown-link-audit/. Future interface, quota, policy, dependency, or network changes may require a different markdown workflow procedure.
+These checks cover local files and anchors. They do not validate that an external link still returns the content it did, and they do not detect a link that resolves to the wrong page because a slug was reused.
 
-My recommendation for Markdown Link Audit for Obsidian Notes is to automate the objective check while keeping the release decision human. Preserve /blog/markdown-link-audit/, prefer direct evidence, and merge the page later if it no longer supports a distinct markdown workflow outcome.
+The recommendation is to run the local audit on every export and the external audit monthly. A broken internal link is a reader dead end and a quality signal to search engines, and both are cheap to prevent.
+
+Continue with [image paths](/blog/markdown-image-paths-obsidian/) and [the publishing pipeline](/blog/obsidian-to-astro-publishing/).

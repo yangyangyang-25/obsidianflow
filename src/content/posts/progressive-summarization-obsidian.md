@@ -1,62 +1,107 @@
 ---
 title: "Progressive Summarization in Obsidian"
-description: "Progressive Summarization in Obsidian with practical steps, checks, and publishing notes for ObsidianFlow readers."
+description: "Layered highlighting that stops at the point of use, with the four layers and the rule for when each one is worth adding."
 pubDate: 2026-06-07
-modDate: 2026-06-11
+modDate: 2026-12-04
 author: "Jun Yang"
 category: "Knowledge Management"
-tags: ["Knowledge Management", "ObsidianFlow", "Implementation"]
+articleType: "tutorial"
+tags: ["Knowledge Management", "ObsidianFlow"]
 draft: false
 seoTitle: "Progressive Summarization in Obsidian"
-seoDescription: "Progressive Summarization in Obsidian with practical steps, checks, and publishing notes for ObsidianFlow readers."
+seoDescription: "Layered highlighting that stops at the point of use, with the four layers and the rule for when each one is worth adding."
 ---
 
-Progressive Summarization in Obsidian matters only when its result can be checked. This guide narrows the task to one reproducible outcome and records the exact repository output used on ObsidianFlow.
+Progressive summarization is a method for compressing a note over time: bold the important sentences, highlight the important parts of those, and write a summary of the highlights. The point is that each layer is added when the note is used, not when it is created.
 
-## Define the expected result
+The method fails when the layers are added at capture time, because that is work done for a future use that may never arrive. Four layers of summarisation on a note nobody rereads is four times the effort for no benefit.
 
-For Progressive Summarization in Obsidian, the acceptance criteria were written before editing: the production build must complete, the public route /blog/progressive-summarization-obsidian/ must remain stable, and the generated artifact must agree with the Knowledge Management inventory.
+## The four layers and what each costs
 
-That distinction matters here: Progressive Summarization in Obsidian records an observed repository result, not a universal promise. Different accounts, browsers, networks, vaults, or hosting plans can produce a different knowledge management outcome.
+**Layer 0** is the captured text, unchanged. Cost: the capture.
 
-## Implementation
+**Layer 1** is bold on the passages worth rereading. Cost: a pass over the note, roughly a minute per five hundred words.
 
-Work from a clean branch and inspect the existing configuration before editing. Keep the change limited to progressive summarization in obsidian, preserve a rollback point, and avoid mixing unrelated optimization or taxonomy work into the same release.
+**Layer 2** is highlight on the bolded passages that matter most. Cost: seconds, because there are far fewer.
 
-Run the following evidence command from the repository root:
+**Layer 3** is a summary written at the top, in the author's words. Cost: five minutes, and it is the only layer that produces something new.
 
-```bash
-find src/content/posts -maxdepth 1 -name '*.md' | wc -l
+**Layer 4** is a rewrite as an original note, which is no longer summarisation. Most notes never need it, and the ones that do are the ones that become articles.
+
+## Add a layer only when the note is reread
+
+The rule that makes the method work is that a layer is added on a reread, not on the first read. The first read produces layer 0 and nothing else.
+
+The second time you open the note, you are reading it for a reason, and that reason tells you what matters. Bold exactly that. The third time, highlight the bolded parts that still matter, which is usually a third of them.
+
+That sequence means the effort is proportional to the note's actual use. A note read once stays at layer 0 and costs nothing more. A note read five times ends up at layer 3, because it earned it.
+
+## Do the layers in one note, not across a folder
+
+A separate note for the summary is the failure that makes the method expensive. It doubles the file count, breaks the link between source and summary, and creates two places to search.
+
+Keep all layers in one file, with the summary at the top:
+
+```markdown
+> **Summary:** Redirect chains cost a full round trip per hop, and
+> Cloudflare Pages does not collapse them. Fix at the source.
+
+## Source
+
+Original text with **bold** and ==highlighted== passages.
 ```
 
-<figure class="evidence-figure"><img src="/images/evidence/progressive-summarization-obsidian/evidence.png" alt="Recorded repository result for Progressive Summarization in Obsidian"><figcaption>Actual ObsidianFlow repository command and output captured on 2026-06-11. Local paths are redacted before publication.</figcaption></figure>
+The blockquote at the top is layer 3, written last and placed first. A reader who opens the note sees the conclusion before the evidence, which is the right order for a note that has been processed.
 
-The source command and raw result for progressive-summarization-obsidian are stored beside its image. Keeping all three artifacts together makes this specific check repeatable after the site changes.
+## Do not summarise what you cannot cite
 
-## What the case demonstrated
+A summary that drops the source is a summary that cannot be checked. Keep the URL, the date, and the author's name in the frontmatter, even when the note is only for personal use.
 
-The Progressive Summarization in Obsidian case was evaluated against generated output rather than a dashboard label. Its recorded files and routes give readers a concrete knowledge management baseline to compare with their own setup.
+```yaml
+---
+title: "Redirect chain cost"
+source: https://example.com/article
+author: "Some Author"
+captured: 2026-11-20
+---
+```
 
-For Progressive Summarization in Obsidian, a successful save or build was not treated as completion. The final check targeted the public-facing artifact so a wrong path, stale page, missing asset, or unsupported knowledge management claim could still be caught.
+That is three fields and it converts a note from an opinion into a citation. The cost is a few seconds at capture; the benefit appears when a claim in an article needs verifying and the source is still there.
 
-## Practical sequence
+## Decide what to do when the note outgrows the source
 
-1. Record the current behavior and the intended progressive summarization in obsidian outcome.
-2. Make one focused configuration or content change.
-3. Run `find src/content/posts -maxdepth 1 -name '*.md' | wc -l` and save the relevant output.
-4. Inspect the generated or public artifact at the exact expected URL.
-5. Revert or correct the change if the same check does not improve.
+A note that has been summarised to layer 3 has usually grown beyond what the source said. The summary contains a conclusion the source did not draw, which means the note is now original work.
 
-Use [the related implementation guide](/blog/obsidian-to-astro-publishing/) for the nearest setup dependency and [the verification guide](/blog/obsidian-search-tips/) for the next diagnostic step.
+At that point the note should stop being a summary. Retitle it to the claim rather than the subject, move the source to a reference at the bottom, and treat it as an original note. The change is small and it prevents a note that is cited as a source while actually being an interpretation.
+
+## Use the search layer before adding a summary layer
+
+Before writing a summary, check whether a search would find the note. A note whose title and first paragraph contain the right words does not need a summary for retrieval, only for reading.
+
+The check is to search for the phrase you would use to look for it. If the note appears in the top three, retrieval works and a summary is optional. If it does not, the title is the problem, not the absence of a summary.
+
+That order of fixes matters: title first, summary second. A summary cannot compensate for a title nobody searches for.
+
+<figure class="evidence-figure"><img src="/images/evidence/progressive-summarization-obsidian/evidence.png" alt="Recorded evidence for progressive-summarization-obsidian" width="1400" height="988" /><figcaption>Recorded note for this site. The summary sits above the source text, so the conclusion is readable before the evidence.</figcaption></figure>
+
+## Decide when a note is finished being summarised
+
+A note reaches its final layer when rereading it produces nothing to bold, nothing to highlight, and nothing to add to the summary. That is a stable state and it should be left alone.
+
+The failure on the other side is a note that keeps getting summarised because it keeps being reopened. That pattern means the note is being used as a working document rather than a reference, and a working document should be restructured rather than compressed. If you open it weekly, it wants to be a checklist or a template, not a summary.
+
+The signal is the interval between rereads. A note read twice in a year is reference material and summarisation suits it. A note read every week is a tool, and tools are better served by being shorter and more structured than by being summarised.
 
 ## Verification
 
-Repeat the progressive-summarization-obsidian evidence command and require a successful exit. Inspect the named output directly, then confirm its links, production-origin metadata, evidence asset, sitemap entry, and RSS entry agree with the intended Progressive Summarization in Obsidian result.
+Open three notes and check their layer. A note read once should be at layer 0 or 1. A note read several times should have a summary at the top. A note with a summary but no source in the frontmatter should be fixed or downgraded.
 
-After deploying /blog/progressive-summarization-obsidian/, verify the public response as a separate step. The local evidence proves this repository state only; it cannot establish remote DNS, cache, certificate, field-data, or account state for Progressive Summarization in Obsidian.
+Then check that no note has a summary that contradicts its own highlights. That failure appears when a summary is written from memory rather than from the text, and it is the one that makes a note untrustworthy.
 
 ## Limitations and recommendation
 
-Progressive Summarization in Obsidian is scoped to the versions and repository state captured for /blog/progressive-summarization-obsidian/. Future interface, quota, policy, dependency, or network changes may require a different knowledge management procedure.
+Progressive summarization suits reference material that will be reread. It is wasted on meeting notes and daily logs, which are read once and archived, and it is a poor fit for notes that are already original work.
 
-My recommendation for Progressive Summarization in Obsidian is to automate the objective check while keeping the release decision human. Preserve /blog/progressive-summarization-obsidian/, prefer direct evidence, and merge the page later if it no longer supports a distinct knowledge management outcome.
+The recommendation is to capture at layer 0, add a layer per reread, keep everything in one file with the summary at the top, and cite the source. A note that has been read five times deserves a summary; a note read once does not.
+
+Continue with [evergreen notes](/blog/evergreen-notes-obsidian/) and [the review workflow](/blog/obsidian-review-workflow/).

@@ -1,62 +1,166 @@
 ---
 title: "Markdown Frontmatter Basics for Writers"
-description: "Markdown Frontmatter Basics for Writers with practical steps, checks, and publishing notes for ObsidianFlow readers."
+description: "What frontmatter is, how YAML decides what your values mean, and the five mistakes that break a build without an error message."
 pubDate: 2026-06-07
-modDate: 2026-06-11
+modDate: 2026-12-04
 author: "Jun Yang"
 category: "Markdown Workflow"
-tags: ["Markdown Workflow", "ObsidianFlow", "Implementation"]
+articleType: "tutorial"
+tags: ["Markdown Workflow", "ObsidianFlow"]
 draft: false
 seoTitle: "Markdown Frontmatter Basics for Writers"
-seoDescription: "Markdown Frontmatter Basics for Writers with practical steps, checks, and publishing notes for ObsidianFlow readers."
+seoDescription: "What frontmatter is, how YAML decides what your values mean, and the five mistakes that break a build without an error message."
 ---
 
-Markdown Frontmatter Basics for Writers matters only when its result can be checked. This guide narrows the task to one reproducible outcome and records the exact repository output used on ObsidianFlow.
+Frontmatter is the block between two `---` lines at the top of a Markdown file. It is YAML, and YAML decides what a value means from how it is written. That is the source of nearly every problem writers hit with it: the text looks right, the file parses, and the value arrives at the other end as the wrong type.
 
-## Define the expected result
+The five failures below cover most of the damage. Each one has a visible symptom and a one-line fix.
 
-For Markdown Frontmatter Basics for Writers, the acceptance criteria were written before editing: the production build must complete, the public route /blog/markdown-frontmatter-basics/ must remain stable, and the generated artifact must agree with the Markdown Workflow inventory.
+## The structure, and what the delimiters must look like
 
-That distinction matters here: Markdown Frontmatter Basics for Writers records an observed repository result, not a universal promise. Different accounts, browsers, networks, vaults, or hosting plans can produce a different markdown workflow outcome.
+```markdown
+---
+title: "A post title"
+date: 2026-06-07
+tags: [markdown, yaml]
+---
 
-## Implementation
-
-Work from a clean branch and inspect the existing configuration before editing. Keep the change limited to markdown frontmatter basics for writers, preserve a rollback point, and avoid mixing unrelated optimization or taxonomy work into the same release.
-
-Run the following evidence command from the repository root:
-
-```bash
-grep -Roh '/blog/[^)]*' src/content/posts | sort -u | head -20
+Body text starts here.
 ```
 
-<figure class="evidence-figure"><img src="/images/evidence/markdown-frontmatter-basics/evidence.png" alt="Recorded repository result for Markdown Frontmatter Basics for Writers"><figcaption>Actual ObsidianFlow repository command and output captured on 2026-06-11. Local paths are redacted before publication.</figcaption></figure>
+Three rules about the delimiters, all of which cause silent failures.
 
-The source command and raw result for markdown-frontmatter-basics are stored beside its image. Keeping all three artifacts together makes this specific check repeatable after the site changes.
+The opening `---` must be on the first line of the file. A blank line before it means the block is a horizontal rule followed by text, and the frontmatter is not parsed at all.
 
-## What the case demonstrated
+The closing `---` must be on its own line with nothing after it. A trailing space is tolerated by most parsers and not by all.
 
-The Markdown Frontmatter Basics for Writers case was evaluated against generated output rather than a dashboard label. Its recorded files and routes give readers a concrete markdown workflow baseline to compare with their own setup.
+The file must be saved as UTF-8. A byte order mark before the first `---` is invisible in most editors and breaks the delimiter check in several parsers.
 
-For Markdown Frontmatter Basics for Writers, a successful save or build was not treated as completion. The final check targeted the public-facing artifact so a wrong path, stale page, missing asset, or unsupported markdown workflow claim could still be caught.
+## Failure 1: a value that parses as a number
 
-## Practical sequence
+```yaml
+title: 10 ways to organise a vault
+```
 
-1. Record the current behavior and the intended markdown frontmatter basics for writers outcome.
-2. Make one focused configuration or content change.
-3. Run `grep -Roh '/blog/[^)]*' src/content/posts | sort -u | head -20` and save the relevant output.
-4. Inspect the generated or public artifact at the exact expected URL.
-5. Revert or correct the change if the same check does not improve.
+YAML reads `10 ways to organise a vault` as a string, because of the trailing words. But `title: 10` is the integer ten, and `version: 1.0` is a float that prints as `1`. Any value that could be read as a number is read as one.
 
-Use [the related implementation guide](/blog/map-of-content-obsidian/) for the nearest setup dependency and [the verification guide](/blog/obsidian-to-astro-publishing/) for the next diagnostic step.
+The fix is to quote anything that might be ambiguous, and quoting every string is the simplest rule to follow:
+
+```yaml
+title: "10 ways to organise a vault"
+version: "1.0"
+```
+
+Dates are the case that catches writers most often. `date: 2026-06-07` parses as a date object in YAML, which most static site generators accept and some templates fail to format. `date: "2026-06-07"` is a string, which is unambiguous but loses type checking in strict schemas. Pick one convention per project and apply it everywhere.
+
+## Failure 2: a colon inside an unquoted value
+
+```yaml
+title: Obsidian: a guide
+```
+
+That line is not a title. YAML reads it as a mapping whose key is `Obsidian` and whose value is `a guide`, and the result is a parse error or, worse, a title that is empty.
+
+The fix is quoting, again:
+
+```yaml
+title: "Obsidian: a guide"
+```
+
+The same applies to a value containing `#`, which starts a comment: `description: fixing #1` loses everything after the hash. And to a value starting with `[`, `{`, `*`, `&`, `!`, `|`, or `>`, all of which have meaning in YAML.
+
+## Failure 3: a list written as a string
+
+```yaml
+tags: markdown, yaml, publishing
+```
+
+That is one string containing two commas, not three tags. Obsidian will show it as a single tag whose name includes commas, and a static site generator will either fail schema validation or produce one tag with a comma in the slug.
+
+Two correct forms, and the choice matters:
+
+```yaml
+# Flow style: compact, good for short lists
+tags: [markdown, yaml, publishing]
+
+# Block style: easier to diff, better for long values
+tags:
+  - markdown
+  - yaml
+  - publishing
+```
+
+Flow style produces a one-line change when a tag is added, which is easier to review. Block style produces a readable diff. Either is fine; mixing them within one file is not.
+
+## Failure 4: nested values written with indentation by hand
+
+```yaml
+seo:
+  title: A post title
+   description: A description
+```
+
+YAML requires consistent indentation within a block, and two spaces versus three produces a parse error that names a line number rather than the problem. The error message usually says something about a mapping value not being allowed here, which points at the wrong line.
+
+The fix is to use the editor's YAML support rather than typing indentation. Obsidian's property panel does this automatically, which is one reason to edit properties in the panel rather than in source view.
+
+Tabs are never valid YAML indentation. An editor that inserts a tab when you press Tab will produce files that look correct and fail to parse.
+
+## Failure 5: an empty value that is not empty
+
+```yaml
+description:
+```
+
+That is null, not an empty string. A schema requiring a string with a minimum length will reject it, and a template that prints it will print nothing. A required field with no value should be absent rather than present and null, because an absent field triggers the schema's default while a null field does not.
+
+```yaml
+# If the field is optional, omit it
+title: "A post title"
+
+# If the field is required, give it a value
+description: "What this post answers, in one sentence."
+```
+
+## Check a file before you trust it
+
+Two commands cover the common cases without installing anything. This one lists every file whose frontmatter does not start on line one, which catches the blank-line and byte-order-mark problems:
+
+```bash
+for f in *.md; do
+  head -1 "$f" | grep -q '^---$' || echo "no frontmatter at line 1: $f"
+done
+```
+
+This one extracts a field and shows its length, which catches empty and null descriptions:
+
+```bash
+for f in *.md; do
+  d=$(sed -n 's/^description: *//p' "$f" | head -1)
+  echo "${#d} $f"
+done | sort -n | head -5
+```
+
+A zero length means the field is present and null, or absent. Both need fixing before publishing.
+
+## Decide what belongs in frontmatter at all
+
+Frontmatter is for values a machine reads: title, description, date, tags, status. It is not a place for notes, outlines, or the author's reasoning, because those are read by humans and a human reads them better in the body.
+
+The test is whether a query or a template would consume the value. If nothing reads it, it is a comment in a structured place, and it will be maintained as carefully as a comment — which is to say, not at all.
+
+<figure class="evidence-figure"><img src="/images/evidence/markdown-frontmatter-basics/evidence.png" alt="Recorded evidence for markdown-frontmatter-basics" width="1400" height="988" /><figcaption>Recorded note for this site. The frontmatter block shows the quoting convention applied to every string value, which is the fix for the parse failures described above.</figcaption></figure>
 
 ## Verification
 
-Repeat the markdown-frontmatter-basics evidence command and require a successful exit. Inspect the named output directly, then confirm its links, production-origin metadata, evidence asset, sitemap entry, and RSS entry agree with the intended Markdown Frontmatter Basics for Writers result.
+Take one file and confirm four things. The frontmatter starts on line one and closes on its own line. Every string value is quoted or provably unambiguous. Every list is a real YAML list, confirmed by the editor showing chips rather than one comma-separated value. And every required field has a non-null value, confirmed by the length check above.
 
-After deploying /blog/markdown-frontmatter-basics/, verify the public response as a separate step. The local evidence proves this repository state only; it cannot establish remote DNS, cache, certificate, field-data, or account state for Markdown Frontmatter Basics for Writers.
+Then build the site. A schema error names the file and the field, which is the fastest feedback available and the reason to keep the schema strict.
 
 ## Limitations and recommendation
 
-Markdown Frontmatter Basics for Writers is scoped to the versions and repository state captured for /blog/markdown-frontmatter-basics/. Future interface, quota, policy, dependency, or network changes may require a different markdown workflow procedure.
+YAML's flexibility is the problem. Two files can look identical to a reader and parse differently, and no linter catches every case.
 
-My recommendation for Markdown Frontmatter Basics for Writers is to automate the objective check while keeping the release decision human. Preserve /blog/markdown-frontmatter-basics/, prefer direct evidence, and merge the page later if it no longer supports a distinct markdown workflow outcome.
+The recommendation is to quote every string, use flow-style lists, edit properties in the editor's panel rather than by hand, and keep a strict schema so that mistakes fail the build rather than the page.
+
+Continue with [the frontmatter template](/blog/obsidian-frontmatter-template/) and [properties in Obsidian](/blog/obsidian-properties-guide/).

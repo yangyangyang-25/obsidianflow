@@ -1,62 +1,145 @@
 ---
 title: "Obsidian Article Template for SEO Drafts"
-description: "Obsidian Article Template for SEO Drafts with practical steps, checks, and publishing notes for ObsidianFlow readers."
+description: "A note template that produces a publishable article: the section skeleton, the properties it needs, and the prompts that stop thin drafts."
 pubDate: 2026-06-07
-modDate: 2026-06-11
+modDate: 2026-12-04
 author: "Jun Yang"
 category: "Templates"
-tags: ["Templates", "ObsidianFlow", "Implementation"]
+articleType: "tutorial"
+tags: ["Templates", "ObsidianFlow"]
 draft: false
 seoTitle: "Obsidian Article Template for SEO Drafts"
-seoDescription: "Obsidian Article Template for SEO Drafts with practical steps, checks, and publishing notes for ObsidianFlow readers."
+seoDescription: "A note template that produces a publishable article: the section skeleton, the properties it needs, and the prompts that stop thin drafts."
 ---
 
-Obsidian Article Template for SEO Drafts matters only when its result can be checked. This guide narrows the task to one reproducible outcome and records the exact repository output used on ObsidianFlow.
+A template is a set of prompts, not a set of headings. Headings alone produce an article that has the right structure and nothing in it, because each heading is a place to put whatever comes to mind rather than a question to answer.
 
-## Define the expected result
+The template below pairs every section with the question it must answer. A section whose question cannot be answered is a section that should be removed, which is the mechanism that keeps articles from being padded to a length.
 
-For Obsidian Article Template for SEO Drafts, the acceptance criteria were written before editing: the production build must complete, the public route /blog/obsidian-article-template/ must remain stable, and the generated artifact must agree with the Templates inventory.
+## Set the template up as a file
 
-That distinction matters here: Obsidian Article Template for SEO Drafts records an observed repository result, not a universal promise. Different accounts, browsers, networks, vaults, or hosting plans can produce a different templates outcome.
+Obsidian's core Templates plugin inserts a file's content into a new note. Store the template outside the content folders so it does not appear in queries.
 
-## Implementation
+```markdown
+---
+title: ""
+description: ""
+created: {{date:YYYY-MM-DD}}
+updated: {{date:YYYY-MM-DD}}
+author: Jun Yang
+category: 
+tags: []
+status: seedling
+---
 
-Work from a clean branch and inspect the existing configuration before editing. Keep the change limited to obsidian article template for seo drafts, preserve a rollback point, and avoid mixing unrelated optimization or taxonomy work into the same release.
+# {{title}}
 
-Run the following evidence command from the repository root:
+<!-- Who is stuck, and what can they do after reading? One sentence. -->
 
-```bash
-sed -n '1,24p' src/content/posts/obsidian-frontmatter-template.md
-```
+## What you need before starting
 
-<figure class="evidence-figure"><img src="/images/evidence/obsidian-article-template/evidence.png" alt="Recorded repository result for Obsidian Article Template for SEO Drafts"><figcaption>Actual ObsidianFlow repository command and output captured on 2026-06-11. Local paths are redacted before publication.</figcaption></figure>
+<!-- Prerequisites as a checklist. If the list is empty, say so. -->
 
-The source command and raw result for obsidian-article-template are stored beside its image. Keeping all three artifacts together makes this specific check repeatable after the site changes.
+## The problem, stated precisely
 
-## What the case demonstrated
+<!-- The symptom, and why the obvious explanation is wrong. -->
 
-The Obsidian Article Template for SEO Drafts case was evaluated against generated output rather than a dashboard label. Its recorded files and routes give readers a concrete templates baseline to compare with their own setup.
+## The steps
 
-For Obsidian Article Template for SEO Drafts, a successful save or build was not treated as completion. The final check targeted the public-facing artifact so a wrong path, stale page, missing asset, or unsupported templates claim could still be caught.
+<!-- Numbered, each with the command or config that proves it worked. -->
 
-## Practical sequence
-
-1. Record the current behavior and the intended obsidian article template for seo drafts outcome.
-2. Make one focused configuration or content change.
-3. Run `sed -n '1,24p' src/content/posts/obsidian-frontmatter-template.md` and save the relevant output.
-4. Inspect the generated or public artifact at the exact expected URL.
-5. Revert or correct the change if the same check does not improve.
-
-Use [the related implementation guide](/blog/markdown-writing-workflow/) for the nearest setup dependency and [the verification guide](/blog/linking-notes-obsidian/) for the next diagnostic step.
+<figure class="evidence-figure"><img src="/images/evidence/obsidian-article-template/evidence.png" alt="Recorded evidence for obsidian-article-template" width="1400" height="988" /><figcaption>Recorded template note for this site. The HTML comment prompts are visible while drafting and removed from the rendered page, which is the mechanism that stops sections from being filled rather than answered.</figcaption></figure>
 
 ## Verification
 
-Repeat the obsidian-article-template evidence command and require a successful exit. Inspect the named output directly, then confirm its links, production-origin metadata, evidence asset, sitemap entry, and RSS entry agree with the intended Obsidian Article Template for SEO Drafts result.
+<!-- What to check, and what output means success. -->
 
-After deploying /blog/obsidian-article-template/, verify the public response as a separate step. The local evidence proves this repository state only; it cannot establish remote DNS, cache, certificate, field-data, or account state for Obsidian Article Template for SEO Drafts.
+## Limitations
+
+<!-- What this does not solve, and when to use something else. -->
+
+## Next
+
+<!-- Two internal links, both to pages that exist. -->
+```
+
+The HTML comments are the prompts. They disappear from the rendered page and remain in the note while drafting, which is exactly the lifetime they should have.
+
+## Make the description the first thing you write
+
+The description is the article's promise in one sentence, and it is also the meta description. Writing it first forces the article to have a single claim, which is the property that separates a useful article from a survey.
+
+A description that could apply to five other articles is a signal that the article has no distinct claim. Rewrite it before writing the body, because the body will otherwise be organised around nothing in particular.
+
+Between about 50 and 160 characters is the useful range. Shorter is a label; longer is truncated in search results.
+
+## Decide the article type before the outline
+
+Three types, and each implies a different structure.
+
+A **pillar** covers a subject end to end and is the page other articles link to. It needs a decision table or a complete checklist, and it is long by necessity rather than by choice.
+
+A **tutorial** produces one reproducible outcome. It needs prerequisites, steps, and a verification section, and it should not include background that the reader does not need to complete the task.
+
+A **troubleshooting** article starts from a symptom and works backwards. It needs the symptom described precisely enough to be recognised, the causes in order of likelihood, and a decision table mapping evidence to cause.
+
+Writing the type into the frontmatter is not bureaucracy: it determines which sections exist, and a tutorial with a "background" section is usually a pillar that has not admitted it.
+
+## Put the commands in as you write, not after
+
+The most common failure of a technical draft is that the commands are added at the end, from memory, and never run. A command that has not been run in the last hour is a command that may not work.
+
+The rule that prevents this: every code block is pasted from a terminal that produced the output shown. If the output is not shown, the block is a claim rather than a step.
+
+```bash
+# The command
+npm run build
+
+# The output, trimmed to the lines that matter
+# 09:14:22 [build] 45 page(s) built in 4.21s
+```
+
+That pairing is what makes an article verifiable. A reader can run the command and compare the shape of the output, which is more useful than a claim that the build works.
+
+## Write the limitations section while the trade-offs are fresh
+
+The limitations section is the first one to be cut and the one that makes an article trustworthy. It is easiest to write immediately after the steps, when the failures you hit are still in memory.
+
+Three questions produce it. What does this approach not handle? What breaks when the scale changes? When would a different tool be the better choice?
+
+An article with no limitations is either about a trivial task or written by someone who did not test it.
+
+## Keep the frontmatter minimal
+
+The template's nine properties are the ones the publishing pipeline reads. Adding a field for word count, target keyword, or series is a field that must be maintained and rarely queried.
+
+One exception is worth making: a `source` field holding the command or URL that produced the evidence, because that is the field you need when revalidating the article in six months.
+
+## Check the draft against the template before marking it ready
+
+The check is a read, not a script. For each section, confirm it answers its question rather than restating its heading.
+
+A "Verification" section that says "check that everything works" answers nothing. A "Limitations" section that says "this may not suit every use case" answers nothing. Both are the same failure: the heading was filled rather than the question answered.
+
+The one mechanical check worth running is the word count, because a draft that has been open for a month at 300 words is a draft that is not going to finish:
+
+```bash
+for f in 03-drafts/*.md; do
+  w=$(sed '1,/^---$/d;1,/^---$/d' "$f" | wc -w)
+  [ "$w" -lt 600 ] && echo "$w $f"
+done
+```
+
+## Verification
+
+Create a note from the template and complete it end to end. The description names one claim. Every code block has output beside it. The verification section lists a check a reader can run. The limitations section names a real trade-off. And two internal links point to pages that exist.
+
+Then export it and confirm the page renders without the HTML comment prompts, which is the one thing that can leak from a template into a published page.
 
 ## Limitations and recommendation
 
-Obsidian Article Template for SEO Drafts is scoped to the versions and repository state captured for /blog/obsidian-article-template/. Future interface, quota, policy, dependency, or network changes may require a different templates procedure.
+This template suits technical articles with a reproducible outcome. It is a poor fit for opinion pieces, which need a different structure and would be padded by the section skeleton.
 
-My recommendation for Obsidian Article Template for SEO Drafts is to automate the objective check while keeping the release decision human. Preserve /blog/obsidian-article-template/, prefer direct evidence, and merge the page later if it no longer supports a distinct templates outcome.
+The recommendation is to keep the prompts, write the description first, and paste commands from a terminal rather than from memory. A template that asks questions produces articles that answer them.
+
+Continue with [the frontmatter template](/blog/obsidian-frontmatter-template/) and [the content pipeline](/blog/obsidian-content-pipeline/).

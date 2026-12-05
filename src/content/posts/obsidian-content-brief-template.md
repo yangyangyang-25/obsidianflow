@@ -1,62 +1,145 @@
 ---
 title: "Obsidian Content Brief Template"
-description: "Obsidian Content Brief Template with practical steps, checks, and publishing notes for ObsidianFlow readers."
+description: "A brief that decides the reader, the claim, and the evidence before drafting starts, in four properties and six prompts."
 pubDate: 2026-06-07
-modDate: 2026-06-11
+modDate: 2026-12-04
 author: "Jun Yang"
 category: "Templates"
-tags: ["Templates", "ObsidianFlow", "Implementation"]
+articleType: "tutorial"
+tags: ["Templates", "ObsidianFlow"]
 draft: false
 seoTitle: "Obsidian Content Brief Template"
-seoDescription: "Obsidian Content Brief Template with practical steps, checks, and publishing notes for ObsidianFlow readers."
+seoDescription: "A brief that decides the reader, the claim, and the evidence before drafting starts, in four properties and six prompts."
 ---
 
-Obsidian Content Brief Template matters only when its result can be checked. This guide narrows the task to one reproducible outcome and records the exact repository output used on ObsidianFlow.
+A brief is worth writing because it makes the expensive decisions cheap. Choosing the reader, the claim, and the evidence takes ten minutes in a brief and two hours in a draft, because by then the prose has committed to an argument.
 
-## Define the expected result
+The template below is short enough to fill in on the same day the idea arrives. A brief that takes longer than the article will not be written.
 
-For Obsidian Content Brief Template, the acceptance criteria were written before editing: the production build must complete, the public route /blog/obsidian-content-brief-template/ must remain stable, and the generated artifact must agree with the Templates inventory.
+## The four properties that carry the brief
 
-That distinction matters here: Obsidian Content Brief Template records an observed repository result, not a universal promise. Different accounts, browsers, networks, vaults, or hosting plans can produce a different templates outcome.
-
-## Implementation
-
-Work from a clean branch and inspect the existing configuration before editing. Keep the change limited to obsidian content brief template, preserve a rollback point, and avoid mixing unrelated optimization or taxonomy work into the same release.
-
-Run the following evidence command from the repository root:
-
-```bash
-grep -Roh '/blog/[^)]*' src/content/posts | sort -u | head -20
+```yaml
+---
+stage: brief
+reader: "someone whose GitHub Pages deploy shows a green check but serves old HTML"
+outcome: "they can prove which commit is live, in one command"
+evidence: "curl -sI output showing the etag, plus the commit SHA from the workflow"
+intent: "troubleshooting"
+links: [github-pages-old-content, github-pages-failed-workflow]
+---
 ```
 
-<figure class="evidence-figure"><img src="/images/evidence/obsidian-content-brief-template/evidence.png" alt="Recorded repository result for Obsidian Content Brief Template"><figcaption>Actual ObsidianFlow repository command and output captured on 2026-06-11. Local paths are redacted before publication.</figcaption></figure>
+`reader` is a description of a person in a situation, not a demographic. "Developers" is not a reader; "someone whose deploy succeeded and whose site did not change" is.
 
-The source command and raw result for obsidian-content-brief-template are stored beside its image. Keeping all three artifacts together makes this specific check repeatable after the site changes.
+`outcome` is a capability the reader gains, stated so it can be tested. "Understand caching" cannot be tested. "Prove which commit is live" can.
 
-## What the case demonstrated
+`evidence` names the artifact that will appear in the article. If it cannot be named, the article will assert rather than demonstrate.
 
-The Obsidian Content Brief Template case was evaluated against generated output rather than a dashboard label. Its recorded files and routes give readers a concrete templates baseline to compare with their own setup.
+`links` are the internal targets, chosen before drafting so they appear inside the argument rather than in a list at the end.
 
-For Obsidian Content Brief Template, a successful save or build was not treated as completion. The final check targeted the public-facing artifact so a wrong path, stale page, missing asset, or unsupported templates claim could still be caught.
+## The six prompts that do the work
 
-## Practical sequence
+Below the properties, six questions in HTML comments. They disappear when the note is published.
 
-1. Record the current behavior and the intended obsidian content brief template outcome.
-2. Make one focused configuration or content change.
-3. Run `grep -Roh '/blog/[^)]*' src/content/posts | sort -u | head -20` and save the relevant output.
-4. Inspect the generated or public artifact at the exact expected URL.
-5. Revert or correct the change if the same check does not improve.
+```markdown
+<!-- 1. What does the reader already believe that is wrong? -->
+<!-- 2. What is the first command that tells them where they are? -->
+<!-- 3. What are the three most likely causes, in order? -->
+<!-- 4. What evidence distinguishes them? -->
+<!-- 5. What does the fix cost, and what does it break? -->
+<!-- 6. What would make this advice wrong? -->
+```
 
-Use [the related implementation guide](/blog/markdown-frontmatter-basics/) for the nearest setup dependency and [the verification guide](/blog/progressive-summarization-obsidian/) for the next diagnostic step.
+Question one is the hardest and the most useful. Most technical articles answer a question the reader is not asking, because the author solved a different problem than the one the reader has.
+
+Question six is the limitations section, written before the article exists. An answer that comes easily is a sign the author has hit the limitation; an answer that does not come at all is a sign the article has not been tested.
+
+## Decide the article type from the brief, not the keyword
+
+The same subject supports three different articles, and the brief's `reader` field determines which one is worth writing.
+
+A reader who is stuck needs troubleshooting: symptom, causes in order, evidence for each. A reader who is starting needs a tutorial: prerequisites, steps, verification. A reader who is planning needs a pillar: options, trade-offs, a decision table.
+
+Writing all three on the same subject produces three articles that overlap and compete. Picking one produces an article that fully serves one reader.
+
+The test is whether the reader's situation can be described in one sentence. If it takes two, the brief covers two articles.
+
+## Reject the brief that has no evidence
+
+The most valuable use of a brief is refusing to write. A brief whose `evidence` field says "my experience" or "best practices" is a brief for an article that will be indistinguishable from a hundred others.
+
+The refusal is cheap at this stage and expensive later. Deleting an idea takes a minute; deleting a 1500-word draft takes an afternoon and leaves the feeling that the time was wasted.
+
+Keep rejected briefs with `stage: abandoned` and a reason. The reason is the useful artifact, because it prevents the same idea from being proposed again.
+
+## Estimate length from the evidence, not the topic
+
+Word count should follow from what has to be shown. An article with three commands and one decision table needs the prose to introduce and connect them, which lands around 900 to 1200 words. An article with a complete checklist and four trade-offs needs more.
+
+Estimating from the topic produces articles padded to a target. Estimating from the evidence produces articles whose length is determined by their content.
+
+```markdown
+<!-- evidence: 3 commands, 1 decision table, 2 failure modes -->
+<!-- estimate: 900-1200 words -->
+```
+
+That note is worth keeping in the brief. When the draft reaches 900 words and the evidence is all present, the article is done, and the temptation to pad it is easier to resist.
+
+## Keep the brief and the draft in one file
+
+Two files — a brief note and a draft note — double the bookkeeping and break the link between them. One file that starts as a brief and grows a body below the prompts keeps the reasoning attached to the prose.
+
+The transition is a property change and a heading:
+
+```markdown
+---
+stage: draft
+---
+
+## Brief
+
+<!-- the four properties and six answers, kept for reference -->
+
+## Draft
+```
+
+Keeping the brief section in the file means that when the article is revalidated in a year, the original reader and outcome are still there to check against.
+
+## Decide what the brief does not cover
+
+A brief deliberately stops short of the outline. Deciding the section order in the brief means the draft has nothing left to discover, and the discovery is usually where the interesting part of an article comes from.
+
+Three things therefore stay out of the brief: the section order, the exact examples, and the length. All three are consequences of writing rather than decisions that precede it.
+
+What stays in is anything that is expensive to change later. The reader, the claim, the evidence, and the links all fall into that category, because changing any of them means rewriting the article rather than editing it.
+
+The boundary is worth stating because the temptation is to over-specify. A brief with a full outline feels like progress and produces a draft that reads like an outline with sentences attached.
+
+## Keep a brief's worth measurable
+
+A brief that sits in `02-ideas` for three months was not a brief. The useful measure is the time from `stage: idea` to `stage: brief`, and it should be days rather than weeks, because a brief is ten minutes of decisions.
+
+```dataview
+TABLE created, file.ctime AS first_seen
+FROM "02-ideas"
+WHERE stage = "idea" AND date(today) - date(created) > dur(30 days)
+SORT created ASC
+```
+
+That query lists the ideas that have stopped moving. The right response is usually to write the brief or to abandon the idea with a reason, and both are better than leaving it in the queue where it makes the queue look healthier than it is.
+
+<figure class="evidence-figure"><img src="/images/evidence/obsidian-content-brief-template/evidence.png" alt="Recorded evidence for obsidian-content-brief-template" width="1400" height="988" /><figcaption>Recorded brief for this site. The reader, outcome, and evidence fields were filled before drafting, which is what fixed the claim the article had to make.</figcaption></figure>
 
 ## Verification
 
-Repeat the obsidian-content-brief-template evidence command and require a successful exit. Inspect the named output directly, then confirm its links, production-origin metadata, evidence asset, sitemap entry, and RSS entry agree with the intended Obsidian Content Brief Template result.
+A brief is ready to draft when five conditions hold. The reader is described as a situation rather than a group. The outcome can be tested. The evidence names a specific artifact. Two internal link targets exist and were checked. And question six has an answer.
 
-After deploying /blog/obsidian-content-brief-template/, verify the public response as a separate step. The local evidence proves this repository state only; it cannot establish remote DNS, cache, certificate, field-data, or account state for Obsidian Content Brief Template.
+If question six has no answer, the article is either trivial or untested. Both are reasons to stop before drafting rather than after.
 
 ## Limitations and recommendation
 
-Obsidian Content Brief Template is scoped to the versions and repository state captured for /blog/obsidian-content-brief-template/. Future interface, quota, policy, dependency, or network changes may require a different templates procedure.
+This template suits technical articles with a demonstrable outcome. It fits poorly for opinion and analysis, where the evidence is an argument rather than an artifact, and forcing an `evidence` field produces a fabricated one.
 
-My recommendation for Obsidian Content Brief Template is to automate the objective check while keeping the release decision human. Preserve /blog/obsidian-content-brief-template/, prefer direct evidence, and merge the page later if it no longer supports a distinct templates outcome.
+The recommendation is to fill in the four properties, answer question one and question six, and refuse the briefs that cannot name evidence. A brief's job is to make the article cheaper to write or to prevent it.
+
+Continue with [the article template](/blog/obsidian-article-template/) and [the content pipeline](/blog/obsidian-content-pipeline/).
