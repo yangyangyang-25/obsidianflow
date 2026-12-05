@@ -27,7 +27,7 @@ Date: 2026-06-11
 | obsidian-content-brief-template | retain | obsidian-content-brief-template | Distinct retained intent | Evidence and verification | no |
 | obsidian-content-calendar | merge | obsidian-content-pipeline | Overlapping Publishing Workflow intent | Content Calendar Workflow in Obsidian | yes |
 | obsidian-content-pipeline | retain | obsidian-content-pipeline | Distinct retained intent | Evidence and verification | no |
-| obsidian-daily-notes-workflow | merge | obsidian-beginner-setup | Overlapping Obsidian Basics intent | Daily Notes Workflow for Obsidian Writers | yes |
+| obsidian-daily-notes-workflow | retain | obsidian-daily-notes-workflow | Retained as a dedicated daily notes workflow article | none | no |
 | obsidian-draft-status | merge | obsidian-to-astro-publishing | Overlapping Publishing Workflow intent | Draft Status Workflow for Obsidian Publishing | yes |
 | obsidian-folder-structure | retain | obsidian-folder-structure | Distinct retained intent | Evidence and verification | no |
 | obsidian-frontmatter-template | retain | obsidian-frontmatter-template | Distinct retained intent | Evidence and verification | no |
