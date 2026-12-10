@@ -1,0 +1,1 @@
+grep -c "^## " src/content/posts/markdown-writing-workflow.md

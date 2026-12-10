@@ -1,0 +1,1 @@
+grep -rc "plugin" src/content/posts/*.md | awk -F: '$2>0' | wc -l

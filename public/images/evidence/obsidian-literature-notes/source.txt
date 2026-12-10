@@ -1,0 +1,1 @@
+ls src/content/posts | grep -c "literature\|reading" || echo 0
